@@ -1,37 +1,23 @@
-name: Compilar AVATAR VT 2D
+name: Compilar AVATAR VT 2D 1.1
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Descargar repositorio
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Extraer proyecto
         run: |
           mkdir -p proyecto
-          unzip -o AVATAR_VT_2D_android_build.zip -d proyecto
-          cp settings.gradle.kts proyecto/
-          cp build.gradle.kts proyecto/
-          cp gradle.properties proyecto/
-
-      - name: Corregir compatibilidad Java
-        run: |
-          cat >> proyecto/app/build.gradle.kts <<'EOF'
-
-          android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-          }
-          EOF
+          unzip -q AVATAR_VT_2D_v1.1.zip -d proyecto
 
       - name: Configurar Java
         uses: actions/setup-java@v4
@@ -46,11 +32,11 @@ jobs:
 
       - name: Compilar APK
         working-directory: proyecto
-        run: gradle assembleDebug --no-daemon
+        run: gradle :app:assembleDebug --no-daemon
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: AVATAR-VT-2D-APK
+          name: AVATAR-VT-2D-v1.1-APK
           path: proyecto/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
