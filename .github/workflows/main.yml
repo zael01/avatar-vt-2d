@@ -1,13 +1,10 @@
-name: Compilar AVATAR VT 2D 1.3
-
+name: Compilar AVATAR VT 2D 1.4
 on:
   workflow_dispatch:
   push:
     branches: [main]
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,34 +13,30 @@ jobs:
       - name: Extraer proyecto
         run: |
           mkdir -p proyecto
-          unzip -q AVATAR_VT_2D_v1.3.zip -d proyecto
-
+          unzip -q AVATAR_VT_2D_v1.4.zip -d proyecto
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Probar detector de voz
+      - name: Probar detector de voz y animación
         run: |
           mkdir -p /tmp/avatar-voice-test
           javac -d /tmp/avatar-voice-test proyecto/app/src/main/java/com/avatarvt2d/VoiceGate.java proyecto/tools/tests/VoiceGateTest.java
           java -cp /tmp/avatar-voice-test com.avatarvt2d.VoiceGateTest
-
+          javac -d /tmp/avatar-voice-test proyecto/app/src/main/java/com/avatarvt2d/AvatarMotion.java proyecto/tools/tests/AvatarMotionTest.java
+          java -cp /tmp/avatar-voice-test com.avatarvt2d.AvatarMotionTest
       - name: Compilar APK
         working-directory: proyecto
         run: gradle :app:assembleDebug --no-daemon
-
       - name: Firmar APK
         env:
           AVATAR_SIGNING_KEY: ${{ secrets.AVATAR_SIGNING_KEY }}
         run: python3 proyecto/tools/sign_apk.py
-
       - uses: actions/upload-artifact@v4
         with:
-          name: AVATAR-VT-2D-v1.3-APK
-          path: proyecto/app/build/outputs/apk/debug/AVATAR_VT_2D_v1.3.apk
+          name: AVATAR-VT-2D-v1.4-APK
+          path: proyecto/app/build/outputs/apk/debug/AVATAR_VT_2D_v1.4.apk
           if-no-files-found: error
