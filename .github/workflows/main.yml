@@ -1,4 +1,4 @@
-name: Compilar AVATAR VT 2D 1.2
+name: Compilar AVATAR VT 2D 1.3
 
 on:
   workflow_dispatch:
@@ -13,11 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Extraer proyecto
         run: |
           mkdir -p proyecto
-          unzip -q AVATAR_VT_2D_v1.2.zip -d proyecto
+          unzip -q AVATAR_VT_2D_v1.3.zip -d proyecto
 
       - uses: actions/setup-java@v4
         with:
@@ -27,6 +26,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
+      - name: Probar detector de voz
+        run: |
+          mkdir -p /tmp/avatar-voice-test
+          javac -d /tmp/avatar-voice-test proyecto/app/src/main/java/com/avatarvt2d/VoiceGate.java proyecto/tools/tests/VoiceGateTest.java
+          java -cp /tmp/avatar-voice-test com.avatarvt2d.VoiceGateTest
 
       - name: Compilar APK
         working-directory: proyecto
@@ -39,6 +44,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AVATAR-VT-2D-v1.2-APK
-          path: proyecto/app/build/outputs/apk/debug/AVATAR_VT_2D_v1.2.apk
+          name: AVATAR-VT-2D-v1.3-APK
+          path: proyecto/app/build/outputs/apk/debug/AVATAR_VT_2D_v1.3.apk
           if-no-files-found: error
